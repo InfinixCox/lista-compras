@@ -52,6 +52,8 @@ function aplicar(d, { f, a }) {
   } else if (f === "lista_editar") {
     const p = d.productos.find(x => x.id === a.p_id);
     if (p) { p.nombre = a.p_nombre; p.tienda = a.p_tienda; }
+  } else if (f === "lista_ocultar") {
+    if (a.p_oculto) d.comprados = d.comprados.filter(x => !a.p_ids.includes(x.id));
   } else if (f === "lista_borrar") {
     for (const l of [d.productos, d.comprados]) { const i = busca(l); if (i >= 0) l.splice(i, 1); }
   }
@@ -143,6 +145,13 @@ function avisar(texto, accion, rotulo = "Deshacer") {
   a.style.bottom = (ANCHA.matches ? 24 : $("#agregar").offsetHeight + 12) + "px";
   a.hidden = false; clearTimeout(reloj); reloj = setTimeout(() => a.hidden = true, accion ? 6000 : 3000);
 }
+// Solo salen de "Comprado hace poco"; el historial sigue sirviendo para las sugerencias.
+function eliminarComprados(ps) {
+  const ids = ps.map(p => p.id);
+  cambiar("lista_ocultar", { p_ids: ids, p_oculto: true });
+  avisar(ps.length > 1 ? "Eliminaste " + ps.length + " productos" : "Eliminaste " + ps[0].nombre, () => cambiar("lista_ocultar", { p_ids: ids, p_oculto: false }));
+}
+$("#vaciar").onclick = () => { const ps = vista().comprados; if (ps.length) eliminarComprados(ps); };
 function fila(p, comprado) {
   const li = crear("li", comprado ? "fila comprado" : "fila");
   const m = crear("button", "marcar"); m.append($("#paloma").content.cloneNode(true));
@@ -155,6 +164,12 @@ function fila(p, comprado) {
   if (p.quien) n.append(crear("small", "", "Lo pidió " + p.quien));
   if (!comprado) n.onclick = () => editar(p);
   li.append(m, n);
+  if (comprado) {
+    const q = crear("button", "quitar"); q.append($("#basura").content.cloneNode(true));
+    q.setAttribute("aria-label", "Eliminar " + p.nombre);
+    q.onclick = () => eliminarComprados([p]);
+    li.append(q);
+  }
   return li;
 }
 const marca = t => { const m = crear("span", "marca", t); if (COLOR[t]) m.style.setProperty("--c", COLOR[t]); return m; };

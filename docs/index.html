@@ -13,7 +13,7 @@
 <meta name="theme-color" content="#1F4E9E">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icono-192.png">
-<link rel="stylesheet" href="estilos.css?v=3">
+<link rel="stylesheet" href="estilos.css?v=4">
 </head>
 <body>
 <header><h1>Lista de compras</h1><button id="ajustar" hidden></button></header>
@@ -22,7 +22,7 @@
     <div id="filtros" role="group" aria-label="Ver por tienda" hidden></div>
     <p id="estado" role="status" hidden></p>
     <div id="lista"></div>
-    <details id="hechos" hidden><summary></summary><ul></ul></details>
+    <details id="hechos" hidden><summary></summary><ul></ul><button id="vaciar">Eliminar todo lo comprado</button></details>
   </main>
   <aside id="agregar" aria-label="Agregar productos" hidden>
     <h2>¿Qué hace falta?</h2>
@@ -37,9 +37,10 @@
   <div class="resto"><p>Color de la página</p><div class="opciones temas"></div><div class="acciones"><button class="boton claro copiar">Copiar el enlace</button><button class="boton cerrar">Listo</button></div></div></dialog>
 <dialog id="editar" aria-labelledby="t-editar"><h3 id="t-editar">Cambiar producto</h3><input aria-label="Producto" maxlength="80"><p>¿Dónde se compra?</p><div class="opciones"></div><div class="acciones"><button class="boton borrar">Borrar</button><button class="boton guardar">Guardar</button></div></dialog>
 <dialog id="productos" aria-labelledby="t-productos"><h3 id="t-productos">Productos por sección</h3><div class="catalogo"></div><div class="acciones"><button class="boton cerrar">Listo</button></div></dialog>
+<template id="basura"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/></svg></template>
 <template id="paloma"><i><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5.5 5.5L20 6.5"/></svg></i></template>
-<script src="config.js?v=3"></script>
-<script src="catalogo.js?v=3"></script>
-<script src="app.js?v=3"></script>
+<script src="config.js?v=4"></script>
+<script src="catalogo.js?v=4"></script>
+<script src="app.js?v=4"></script>
 </body>
 </html>
