@@ -1,0 +1,4 @@
+node_modules/
+pruebas/capturas/
+clave*.txt
+.env*
