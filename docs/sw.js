@@ -1,5 +1,5 @@
-const CACHE = "lista-v5";
-const ARCHIVOS = ["./", "estilos.css?v=5", "config.js?v=5", "catalogo.js?v=5", "diccionario.js?v=5", "medicamentos.js?v=5", "clasificar.js?v=5", "app.js?v=5", "baloo.woff2", "manifest.webmanifest", "icono-192.png"];
+const CACHE = "lista-v6";
+const ARCHIVOS = ["./", "estilos.css?v=6", "config.js?v=6", "catalogo.js?v=6", "diccionario.js?v=6", "medicamentos.js?v=6", "clasificar.js?v=6", "app.js?v=6", "baloo.woff2", "manifest.webmanifest", "icono-192.png"];
 self.addEventListener("install", e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(ARCHIVOS)).then(() => self.skipWaiting())));
 self.addEventListener("activate", e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith("lista-") && k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())));
 // Primero la red, para recibir mejoras; si no hay señal, la copia guardada.

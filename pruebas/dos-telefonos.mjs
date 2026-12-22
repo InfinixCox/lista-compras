@@ -58,7 +58,11 @@ await A.p.click('#hechos summary');await A.p.click('#vaciar');await A.p.click('#
 await A.p.click('#filtros .chip:has-text("Farmacia")');assert.deepEqual(await A.p.$$eval('#lista h2',h=>h.map(x=>x.textContent)),['Farmacia']);await A.p.screenshot({path:'pruebas/capturas/8.png'});
 await A.p.click('#filtros .chip:has-text("Todo")');await A.p.click('#abrir');await A.p.click('#productos summary:has-text("Aseo del hogar")');await A.p.screenshot({path:'pruebas/capturas/9.png'});
 await A.p.click('#productos .chip:has-text("Detergente")');assert(await A.p.isDisabled('#productos .chip:has-text("Detergente")'));await A.p.click('#productos .cerrar');
-await A.p.click('#ajustar');await A.p.click('.temas .chip:has-text("Morado")');await A.p.screenshot({path:'pruebas/capturas/10.png'});await A.p.click('#ajustes .cerrar');
+await A.p.click('#ajustar');await A.p.click('.temas .chip:has-text("Morado")');await A.p.screenshot({path:'pruebas/capturas/10.png'});// Tamaño de la letra: cambia, se recuerda y no desborda la pantalla
+const px=()=>A.p.$eval('#lista .nombre',e=>parseFloat(getComputedStyle(e).fontSize)),normal=await px();assert(Math.abs(normal-18.2)<.1);
+for (const n of ['4','0']){await A.p.fill('#letra',n);assert((await px()-normal)*(n-2)>0);assert(await A.p.evaluate(()=>document.documentElement.scrollWidth)<=393);await A.p.screenshot({path:`pruebas/capturas/letra${n}.png`})}
+await A.p.fill('#letra','3');await A.p.reload();await A.p.waitForSelector('#lista .nombre');assert.equal(await A.p.inputValue('#letra'),'3');
+await A.p.click('#ajustar');await A.p.fill('#letra','2');await A.p.screenshot({path:'pruebas/capturas/letra2.png'});await A.p.click('#ajustes .cerrar');
 // Seguridad: el código escrito como producto se muestra como texto
 await escribe(B.p,'<img src=x onerror=window.malo=1>');await A.p.waitForSelector('#lista .nombre:has-text("<img")',{timeout:9000});
 assert.equal(await A.p.evaluate(()=>window.malo),undefined);assert.equal(await A.p.locator('#lista img').count(),0);
@@ -95,6 +99,7 @@ const D=await tel(true);await D.p.goto(u);await D.p.click('#ajustes .chip:has-te
 await D.p.click('#texto');await D.p.keyboard.type('sal');await D.p.screenshot({path:'pruebas/capturas/12.png'});
 for (const [q,w] of [[A,393],[D,1366]]) assert(await q.p.evaluate(()=>document.documentElement.scrollWidth)<=w);
 assert(await A.p.$eval('#lista li',l=>l.offsetHeight)<90);
+assert.equal(await D.p.$eval('#lista .nombre',e=>getComputedStyle(e).fontSize),'18px');
 // Dentro de otra página no se muestra
 const E=await D.c.newPage();await E.setContent('<iframe src="http://localhost:8123/"></iframe>').catch(()=>{});await E.waitForTimeout(500);assert.equal(await E.frames()[1].locator('header').count(),0);
 errores.splice(0,errores.length,...errores.filter(e=>!/dentro de otra/.test(e)));
