@@ -231,6 +231,15 @@ function ponerTema(t) {
   return id;
 }
 let tema = ponerTema(leer("tema", ""));
+const LETRAS = ["Muy pequeña", "Pequeña", "Normal", "Grande", "Muy grande"];
+function ponerLetra(n) {
+  n = LETRAS[n] ? Number(n) : 2;
+  document.documentElement.dataset.letra = n;
+  $("#letra").value = n; $("#letra").setAttribute("aria-valuetext", LETRAS[n]); $("#t-letra b").textContent = LETRAS[n];
+  return n;
+}
+ponerLetra(leer("letra", 2));
+$("#letra").oninput = ev => guardar("letra", ponerLetra(ev.target.value));
 function abrirAjustes() {
   const a = $("#ajustes"), primera = !yo;
   if (a.open) return;

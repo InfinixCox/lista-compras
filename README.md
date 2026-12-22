@@ -9,7 +9,7 @@ Una lista de compras compartida para la casa. Se abre con un enlace desde el cel
 - Escribes lo que falta y le aparece a los demás en unos segundos.
 - Sugiere productos mientras escribes, con un catálogo de más de 300.
 - Separa los productos por supermercado, farmacia y otras tiendas, permite ver una sola y recuerda dónde compras cada cosa.
-- Se adapta al celular y al computador, y cada persona elige el color.
+- Se adapta al celular y al computador, y cada persona elige el color y el tamaño de la letra.
 - Avisa si algo ya estaba en la lista.
 - Un toque marca lo comprado, y se puede deshacer. Lo comprado se puede eliminar uno por uno o todo junto.
 - Ofrece botones con lo que compras seguido.
