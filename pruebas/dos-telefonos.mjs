@@ -1,6 +1,6 @@
 // Simula dos teléfonos con una copia local de la base de datos. No toca tu Supabase.
 import {chromium} from 'playwright-core'; import {PGlite} from '@electric-sql/pglite'; import http from 'http'; import fs from 'fs'; import assert from 'assert';
-const db=new PGlite(); await db.exec('create role anon; create role authenticated;'); for (const f of ['1-esquema','2-limites']) await db.exec(fs.readFileSync(`base-de-datos/${f}.sql`,'utf8'));
+const db=new PGlite(); await db.exec('create role anon; create role authenticated;'); for (const f of ['1-esquema','2-limites','3-eliminar-comprados']) await db.exec(fs.readFileSync(`base-de-datos/${f}.sql`,'utf8'));
 const clave='clave-local';
 await db.query("insert into privado.listas(clave_hash,personas) values (sha256(convert_to($1,'UTF8')),array['Ana','Beto'])",[clave]);
 for (const [n,t] of [['Huevos','Supermercado'],['Pan tajado','Supermercado'],['Arena para los gatos','Mascotas']]) await db.query("insert into privado.productos(id,lista_id,nombre,norma,tienda,creado_en,comprado_en) values(gen_random_uuid(),1,$1,privado.normalizar($1),$2,now()-interval '30 days',now()-interval '30 days')",[n,t]);
@@ -64,6 +64,18 @@ const antes=(await db.query('select count(*)::int n from privado.productos where
 await db.query('select public.lista_borrar($1,$2)',['otra',id]);await db.query('select public.lista_comprar($1,$2,true)',['otra',id]);
 assert.equal((await db.query('select count(*)::int n from privado.productos where comprado_en is null')).rows[0].n,antes);
 await db.exec('set role anon');for(const q of ['select * from privado.productos','select * from privado.listas',"select privado.lista_de('x')"])await assert.rejects(db.query(q),/permission denied/);await db.exec('reset role');
+// Eliminar lo comprado: uno, deshacer y todo. Lo pendiente no se toca.
+const pendientes=()=>A.p.locator('#lista .fila').count(),n0=await pendientes();
+await A.p.click('[aria-label="Ya compré Arroz"]');await A.p.click('[aria-label="Ya compré Pan"]');await A.p.click('#hechos summary');
+await A.p.locator('#hechos').scrollIntoViewIfNeeded();await A.p.waitForTimeout(6500);await A.p.screenshot({path:'pruebas/capturas/13.png'});
+await B.p.waitForSelector('#hechos [aria-label="Eliminar Arroz"]',{state:'attached',timeout:9000});
+await A.p.click('[aria-label="Eliminar Arroz"]');await B.p.waitForSelector('#hechos [aria-label="Eliminar Arroz"]',{state:'detached',timeout:9000});
+await A.p.click('#aviso button');await B.p.waitForSelector('#hechos [aria-label="Eliminar Arroz"]',{state:'attached',timeout:9000});
+await A.p.click('#vaciar');await B.p.waitForSelector('#hechos',{state:'hidden',timeout:9000});
+assert.equal(await pendientes(),n0-2);assert.equal(await A.p.locator('#lista .quitar').count(),0);
+assert((await db.query("select 1 from privado.productos where norma='arroz'")).rows.length>0);
+await db.query("select public.lista_ocultar($1,array(select id from privado.productos where comprado_en is null),true)",[clave]);
+assert.equal((await db.query('select count(*)::int n from privado.productos where oculto and comprado_en is null')).rows[0].n,0);
 // Límite de cambios por minuto
 await assert.rejects((async()=>{for(let i=0;i<125;i++)await db.query('select public.lista_borrar($1,gen_random_uuid())',['otra'])})(),e=>e.code==='PT429');
 // Cambiar el enlace deja sin efecto la clave anterior y conserva la lista

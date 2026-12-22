@@ -95,3 +95,5 @@ dialog p{margin:18px 0 8px}
   #filtros .chip[aria-pressed=true]:hover,.opciones .chip[aria-pressed=true]:hover{background:var(--p)}
 }
 .personas .chip{flex:1;min-height:60px;font-size:20px;font-weight:600}
+.quitar{flex:none;width:56px;display:grid;place-items:center;color:var(--rojo)}
+#vaciar{min-height:48px;margin-top:10px;padding:0 18px;border:2px solid var(--rojo);border-radius:12px;color:var(--rojo);background:#fff;font-weight:600}
