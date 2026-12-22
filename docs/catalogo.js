@@ -21,6 +21,6 @@ const CATALOGO = [
 const PISTAS = [
   { tienda: "Mascotas", si: /\b(gat[oa]s?|gatic[oa]s?|perr[oa]s?|perrit[oa]s?|mascotas?|veterinari[oa]|croquetas|pulgas)\b/, no: /\bpan\b|salchicha/ },
   { tienda: "Otros", si: /\b(regalos?|carro|moto|matas?|amigo secreto)\b/ },
-  { tienda: "Farmacia", si: /\b(farmacia|drogueria|pastillas?|pastas para|medicin\w*|medicament\w*|remedio\w*|jarabe|capsulas?|tabletas para|inyeccion\w*|antibiotic\w*|gotas para|formula medica|vitaminas?|\w+(profeno|icilina|prazol|sartan|statina|tadina|metasona|cetamol))\b/, no: /lasa|sopa|salsa/ },
+  { tienda: "Farmacia", si: /\b(farmacia|drogueria|dolor|gripa|gripe|fiebre|tos|alergia|pastillas?|pastas para|medicin\w*|medicament\w*|remedio\w*|jarabe|capsulas?|tabletas para|inyeccion\w*|antibiotic\w*|gotas para|formula medica|vitaminas?|\w+(profeno|icilina|prazol|sartan|statina|tadina|metasona|cetamol))\b/, no: /lasa|sopa|salsa/ },
   { tienda: "Dollarcity", si: /\b(desechables?|plasticos?|manualidades|decoracion|navide\w+)\b/ }
 ];
