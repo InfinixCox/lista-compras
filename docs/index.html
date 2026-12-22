@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<title>Lista de compras</title>
+<meta name="description" content="Lo que falta en la casa">
+<meta property="og:title" content="Lista de compras">
+<meta property="og:description" content="Escribe lo que falta en la casa">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#14573A">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icono-192.png">
+<style>
+@font-face{font-family:Baloo;src:url(baloo.woff2) format("woff2");font-weight:700;font-display:swap}
+:root{--verde:#14573A;--verde2:#1F7A50;--etiqueta:#FFD534;--tinta:#16241D;--gris:#55645C;--fondo:#EDF3EF;--linea:#D5E0D9;--rojo:#B3261E;color-scheme:light}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{font:18px/1.35 system-ui,Roboto,sans-serif;color:var(--tinta);background:var(--fondo);display:flex;flex-direction:column;height:100dvh;overflow:hidden}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;touch-action:manipulation}
+:focus-visible{outline:3px solid #2B6CB0;outline-offset:2px}
+[hidden]{display:none!important}
+header{background:var(--verde);color:#fff;padding:calc(10px + env(safe-area-inset-top)) 18px 10px;display:flex;justify-content:space-between;align-items:center;gap:12px}
+h1{font:700 26px/1.1 Baloo,system-ui}
+#yo{min-height:44px;padding:0 4px;font-size:16px;text-decoration:underline;text-underline-offset:3px}
+main{flex:1;overflow-y:auto;padding:16px 14px 24px;width:100%;max-width:640px;margin:0 auto}
+#estado{font-size:16px;background:#fff;border-left:5px solid var(--etiqueta);padding:10px 12px;margin-bottom:14px}
+section{margin-bottom:22px}
+h2{font:700 20px/1 Baloo,system-ui;display:inline-block;background:var(--etiqueta);padding:8px 14px 5px;border-radius:5px 5px 0 0}
+ul{list-style:none;padding:0;background:#fff;border-radius:0 8px 8px 8px;overflow:hidden}
+li{display:flex;align-items:stretch;border-top:1px solid var(--linea)}
+li:first-child{border-top:0}
+.marcar{flex:none;width:60px;display:grid;place-items:center}
+.marcar i{width:30px;height:30px;border:3px solid var(--verde2);border-radius:9px;display:grid;place-items:center}
+.marcar svg{width:20px;height:20px;opacity:0}
+.comprado .marcar i{background:var(--verde2)}
+.comprado .marcar svg{opacity:1}
+.nombre{flex:1;min-width:0;text-align:left;padding:12px 14px 12px 0;min-height:60px;overflow-wrap:anywhere;font-size:20px}
+.nombre small{display:block;font-size:15px;color:var(--gris)}
+.comprado .nombre{text-decoration:line-through;color:var(--gris)}
+#vacia{text-align:center;padding:48px 20px;font-size:20px}
+#vacia b{display:block;font:700 28px/1.2 Baloo,system-ui;margin-bottom:6px}
+details{margin-top:8px}
+summary{min-height:48px;display:flex;align-items:center;color:var(--gris);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+footer{background:#fff;border-top:1px solid var(--linea);padding:10px 0 calc(10px + env(safe-area-inset-bottom))}
+#rapidos{display:flex;gap:8px;overflow-x:auto;padding:0 14px 10px;scrollbar-width:none;max-width:640px;margin:0 auto}
+#rapidos::-webkit-scrollbar{display:none}
+.chip{flex:none;min-height:44px;padding:0 15px;border:2px solid var(--linea);border-radius:22px;white-space:nowrap;font-size:17px}
+.chip[aria-pressed=true]{background:var(--etiqueta);border-color:var(--etiqueta);font-weight:600}
+form{display:flex;gap:10px;padding:0 14px;max-width:640px;margin:0 auto}
+input{width:100%;min-width:0;height:54px;border:2px solid #8FA398;border-radius:27px;padding:0 20px;font-size:19px;background:#fff}
+input::placeholder{color:var(--gris)}
+#enviar{flex:none;width:54px;height:54px;border-radius:50%;background:var(--verde);display:grid;place-items:center}
+#aviso{position:fixed;left:14px;right:14px;bottom:150px;max-width:520px;margin:0 auto;background:var(--tinta);color:#fff;border-radius:10px;padding:6px 8px 6px 16px;min-height:52px;display:flex;align-items:center;justify-content:space-between;gap:10px;z-index:5}
+#aviso button{color:var(--etiqueta);font-weight:700;min-height:44px;padding:0 12px}
+dialog{border:0;padding:20px;width:100%;max-width:640px;margin:auto auto 0;border-radius:18px 18px 0 0;color:var(--tinta)}
+dialog::backdrop{background:rgb(10 30 20/.5)}
+dialog h3{font:700 22px/1.2 Baloo,system-ui;margin-bottom:12px}
+dialog p{margin:16px 0 8px}
+.opciones{display:flex;flex-wrap:wrap;gap:8px}
+.acciones{display:flex;gap:10px;margin-top:22px}
+.boton{flex:1;min-height:54px;border-radius:12px;font-weight:600;font-size:18px;background:var(--verde);color:#fff}
+.boton.borrar{background:#fff;color:var(--rojo);border:2px solid var(--rojo)}
+#quien .boton{width:100%;font-size:22px;min-height:64px;margin-top:10px}
+</style>
+</head>
+<body>
+<header><h1>Lista de compras</h1><button id="yo" hidden></button></header>
+<main>
+  <p id="estado" role="status" hidden></p>
+  <div id="lista"></div>
+  <details id="hechos" hidden><summary></summary><ul></ul></details>
+</main>
+<footer hidden>
+  <div id="rapidos" aria-label="Lo que compran seguido"></div>
+  <form autocomplete="off"><input id="texto" aria-label="¿Qué hace falta?" placeholder="¿Qué hace falta?" enterkeyhint="send" autocapitalize="sentences"><button id="enviar" aria-label="Agregar a la lista"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button></form>
+</footer>
+<div id="aviso" role="status" hidden><span></span><button hidden>Deshacer</button></div>
+<dialog id="quien" aria-label="¿Quién eres?"><h3>¿Quién eres?</h3><div></div></dialog>
+<dialog id="editar" aria-label="Cambiar producto"><h3>Cambiar producto</h3><input aria-label="Producto" maxlength="80"><p>¿Dónde se compra?</p><div class="opciones"></div><div class="acciones"><button class="boton borrar">Borrar</button><button class="boton guardar">Guardar</button></div></dialog>
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
