@@ -1,6 +1,6 @@
 // Simula dos teléfonos con una copia local de la base de datos. No toca tu Supabase.
 import {chromium} from 'playwright-core'; import {PGlite} from '@electric-sql/pglite'; import http from 'http'; import fs from 'fs'; import assert from 'assert';
-const db=new PGlite(); await db.exec('create role anon; create role authenticated;'); for (const f of ['1-esquema','2-limites','3-eliminar-comprados']) await db.exec(fs.readFileSync(`base-de-datos/${f}.sql`,'utf8'));
+const db=new PGlite(); await db.exec('create role anon; create role authenticated;'); for (const f of ['1-esquema','2-limites','3-eliminar-comprados','4-tienda-elegida']) await db.exec(fs.readFileSync(`base-de-datos/${f}.sql`,'utf8'));
 const clave='clave-local';
 await db.query("insert into privado.listas(clave_hash,personas) values (sha256(convert_to($1,'UTF8')),array['Ana','Beto'])",[clave]);
 for (const [n,t] of [['Huevos','Supermercado'],['Pan tajado','Supermercado'],['Arena para los gatos','Mascotas']]) await db.query("insert into privado.productos(id,lista_id,nombre,norma,tienda,creado_en,comprado_en) values(gen_random_uuid(),1,$1,privado.normalizar($1),$2,now()-interval '30 days',now()-interval '30 days')",[n,t]);
@@ -47,6 +47,13 @@ await A.p.click('#sugerencias li');await B.p.waitForSelector('#lista .nombre:has
 await A.p.fill('#texto','');await A.p.keyboard.type('leche');await A.p.keyboard.press('ArrowDown');await A.p.keyboard.press('ArrowDown');
 const cual=await A.p.getAttribute('#sugerencias li[aria-selected=true]','data-nombre');await A.p.keyboard.press('Enter');
 await A.p.waitForSelector(`#lista .nombre:has-text("${cual}")`);
+// Nombre mal escrito, producto desconocido y corrección que se recuerda
+await escribe(A.p,'clorferinamina');assert.match(await A.p.textContent('#aviso span'),/quedó en Farmacia/);
+await escribe(A.p,'Zzkwq');assert.match(await A.p.textContent('#aviso span'),/No conozco Zzkwq/);
+await A.p.click('#aviso button');await A.p.click('#editar .chip:has-text("Otros")');await A.p.click('.guardar');
+await A.p.click('[aria-label="Ya compré Zzkwq"]');await A.p.click('[aria-label="Ya compré Clorferinamina"]');await B.p.waitForSelector('#hechos [aria-label="Eliminar Clorferinamina"]',{state:'attached',timeout:9000});await A.p.waitForTimeout(500);
+await escribe(A.p,'zzkwq');assert.match(await A.p.textContent('#aviso span'),/quedó en Otros/);await A.p.click('[aria-label="Ya compré Zzkwq"]');
+await A.p.click('#hechos summary');await A.p.click('#vaciar');await A.p.click('#hechos summary',{timeout:800}).catch(()=>{});await A.p.evaluate(()=>{document.querySelector('#hechos').open=false});
 // Filtro por tienda y catálogo
 await A.p.click('#filtros .chip:has-text("Farmacia")');assert.deepEqual(await A.p.$$eval('#lista h2',h=>h.map(x=>x.textContent)),['Farmacia']);await A.p.screenshot({path:'pruebas/capturas/8.png'});
 await A.p.click('#filtros .chip:has-text("Todo")');await A.p.click('#abrir');await A.p.click('#productos summary:has-text("Aseo del hogar")');await A.p.screenshot({path:'pruebas/capturas/9.png'});

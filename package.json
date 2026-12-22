@@ -5,7 +5,7 @@
   "description": "Lista de compras compartida para la casa, sin cuentas ni contraseñas",
   "license": "MIT",
   "scripts": {
-    "test": "node pruebas/dos-telefonos.mjs"
+    "test": "node pruebas/clasificacion.mjs && node pruebas/dos-telefonos.mjs"
   },
   "devDependencies": {
     "@electric-sql/pglite": "^0.6.4",
