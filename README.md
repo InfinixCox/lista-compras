@@ -7,7 +7,9 @@ Una lista de compras compartida para la casa. Se abre con un enlace desde el cel
 ## Qué hace
 
 - Escribes lo que falta y le aparece a los demás en unos segundos.
-- Separa los productos por tienda y recuerda dónde compras cada uno.
+- Sugiere productos mientras escribes, con un catálogo de más de 300.
+- Separa los productos por supermercado, farmacia y otras tiendas, permite ver una sola y recuerda dónde compras cada cosa.
+- Se adapta al celular y al computador, y cada persona elige el color.
 - Avisa si algo ya estaba en la lista.
 - Un toque marca lo comprado, y se puede deshacer.
 - Ofrece botones con lo que compras seguido.
@@ -19,15 +21,24 @@ Una lista de compras compartida para la casa. Se abre con un enlace desde el cel
 Necesitas una cuenta gratis de [Supabase](https://supabase.com), que guarda la lista, y una de GitHub, que muestra la página.
 
 1. Haz un fork de este repositorio.
-2. Crea un proyecto en Supabase. En **SQL Editor**, ejecuta [`base-de-datos/1-esquema.sql`](base-de-datos/1-esquema.sql).
-3. Pon los nombres de tu casa en [`base-de-datos/2-crear-lista.sql`](base-de-datos/2-crear-lista.sql), ejecútalo y copia el resultado, que empieza por `#lista=`. No subas tus nombres al repositorio.
-4. En [`docs/config.js`](docs/config.js), pon la URL y la llave **publishable** de tu proyecto. Ahí también puedes cambiar las tiendas.
+2. Crea un proyecto en Supabase. En **SQL Editor**, ejecuta [`1-esquema.sql`](base-de-datos/1-esquema.sql) y luego [`2-limites.sql`](base-de-datos/2-limites.sql).
+3. Pon los nombres de tu casa en [`3-crear-lista.sql`](base-de-datos/3-crear-lista.sql), ejecútalo y copia el resultado, que empieza por `#lista=`. No subas tus nombres al repositorio.
+4. En [`docs/config.js`](docs/config.js), pon la URL y la llave **publishable** de tu proyecto. Pon la misma URL en la línea `Content-Security-Policy` de [`docs/index.html`](docs/index.html). Las tiendas se cambian en `config.js` y los productos en [`docs/catalogo.js`](docs/catalogo.js).
 5. En GitHub, ve a **Settings > Pages**, elige la rama `main` y la carpeta `/docs`.
 6. Une la dirección de tu página con el resultado del paso 3 y comparte ese enlace con tu casa: `https://TU-USUARIO.github.io/lista-compras/#lista=...`
 
-## Privacidad
+## Seguridad
 
-El enlace completo es la llave de la lista: quien lo tenga puede verla y cambiarla. Compártelo solo con tu casa y no lo subas al repositorio. La base de datos guarda solo una huella (SHA-256) de la clave, y las tablas no se pueden leer directamente desde internet.
+El enlace completo es la llave de la lista: quien lo tenga puede verla y cambiarla. Compártelo solo con tu casa y no lo subas al repositorio. Si llega a quien no debía, [`cambiar-enlace.sql`](base-de-datos/cambiar-enlace.sql) crea uno nuevo y el anterior deja de servir.
+
+- La base de datos guarda solo una huella (SHA-256) de la clave.
+- Las tablas no se pueden leer desde internet. Solo hay cinco funciones, y todas exigen la clave.
+- Hay un máximo de 120 cambios por minuto y 300 productos pendientes por lista.
+- La página solo ejecuta su propio código y solo se conecta a tu Supabase (Content Security Policy).
+- Lo que se escribe se muestra siempre como texto, nunca como código.
+- La clave se quita de la barra de direcciones al abrir la página, y queda guardada en ese navegador.
+
+No hay cuentas ni contraseñas, así que no la uses para guardar datos delicados.
 
 En el plan gratis, Supabase [pausa los proyectos con poca actividad durante 7 días](https://supabase.com/docs/guides/platform/free-project-pausing). Se reactivan desde su panel.
 
