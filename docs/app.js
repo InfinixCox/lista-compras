@@ -2,7 +2,6 @@
 // No se deja mostrar dentro de otra página, para que nadie engañe con toques escondidos.
 if (top !== self) { document.body.replaceChildren(); throw new Error("La lista no se abre dentro de otra página."); }
 const API = CONFIG.url + "/rest/v1/rpc/";
-const TIENDAS = CONFIG.tiendas.map(t => t.nombre);
 const COLOR = Object.fromEntries(CONFIG.tiendas.map(t => [t.nombre, t.color]));
 const TEMAS = [["azul", "Azul", "#1F4E9E"], ["morado", "Morado", "#5B2E91"], ["frambuesa", "Frambuesa", "#A3245B"], ["grafito", "Grafito", "#323C48"]];
 const $ = (s, r = document) => r.querySelector(s);
@@ -10,7 +9,6 @@ const crear = (tag, clase, texto) => { const e = document.createElement(tag); if
 const leer = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
 const guardar = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
 const uuid = () => crypto.randomUUID();
-const normalizar = t => t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/\s+/g, " ").trim();
 
 // La clave de la lista viaja después del # y nunca llega al servidor de la página.
 let clave = new URLSearchParams(location.hash.slice(1)).get("lista") || "";
@@ -89,31 +87,12 @@ async function sincronizar() {
   if (cola.length && !sinRed) sincronizar();
 }
 
-const singular = p => p.length > 4 ? p.replace(/(es|s)$/, "") : p;
-const PRODUCTOS = CATALOGO.flatMap((s, orden) => s.productos.map(nombre => {
-  const norma = normalizar(nombre);
-  return { nombre, norma, tienda: TIENDAS.includes(s.tienda) ? s.tienda : TIENDAS[0], orden, partes: norma.split(" ").map(singular) };
-}));
-const POR_NORMA = new Map(PRODUCTOS.map(p => [p.norma, p]));
-// El producto del catálogo que mejor describe lo escrito: "leche entera" es "leche".
-function parecido(norma) {
-  if (POR_NORMA.has(norma)) return POR_NORMA.get(norma);
-  const partes = new Set(norma.split(" ").map(singular));
-  let mejor = null;
-  for (const p of PRODUCTOS) if (p.partes.every(x => partes.has(x)) && (!mejor || p.partes.length > mejor.partes.length)) mejor = p;
-  return mejor;
-}
-// Orden: lo que ustedes ya eligieron, la tienda escrita, el catálogo y las palabras clave.
-function tiendaPara(nombre) {
-  const n = normalizar(nombre);
-  const previo = vista().frecuentes.find(f => normalizar(f.nombre) === n);
-  if (previo && TIENDAS.includes(previo.tienda)) return previo.tienda;
-  const nombrada = TIENDAS.find(t => n.split(" ").includes(normalizar(t)));
-  if (nombrada) return nombrada;
-  if (POR_NORMA.has(n)) return POR_NORMA.get(n).tienda;
-  const pista = PISTAS.find(p => TIENDAS.includes(p.tienda) && p.si.test(n) && !(p.no && p.no.test(n)));
-  if (pista) return pista.tienda;
-  return parecido(n)?.tienda || TIENDAS[0];
+// Primero lo que ustedes corrigieron a mano; luego el diccionario; si no lo conoce, donde quedó la última vez.
+function dondeVa(nombre) {
+  const n = normalizar(nombre), previo = vista().frecuentes.find(f => normalizar(f.nombre) === n && TIENDAS.includes(f.tienda));
+  if (previo && previo.elegida) return { tienda: previo.tienda, segura: true };
+  const t = clasificar(nombre);
+  return t ? { tienda: t, segura: true } : { tienda: previo ? previo.tienda : TIENDAS[0], segura: false };
 }
 const seccionDe = nombre => parecido(normalizar(nombre))?.orden ?? 99;
 // Acepta varios productos separados por coma o renglón, y mensajes copiados de WhatsApp.
@@ -127,12 +106,12 @@ function agregar(texto) {
   for (const nombre of separar(texto)) {
     if (vista().productos.some(p => normalizar(p.nombre) === normalizar(nombre))) { repetidos.push(nombre); continue; }
     nuevos.push(nombre);
-    ultimo = { p_id: uuid(), p_nombre: nombre, p_tienda: tiendaPara(nombre), p_quien: yo };
+    ultimo = { p_id: uuid(), p_nombre: nombre, p_tienda: dondeVa(nombre).tienda, p_quien: yo };
     cambiar("lista_agregar", ultimo);
   }
   if (repetidos.length) avisar(repetidos.join(", ") + (repetidos.length > 1 ? " ya estaban en la lista" : " ya estaba en la lista"));
   else if (nuevos.length > 1) avisar("Agregaste " + nuevos.length + " productos");
-  else if (ultimo) avisar(ultimo.p_nombre + " quedó en " + ultimo.p_tienda, () => {
+  else if (ultimo) avisar(dondeVa(ultimo.p_nombre).segura ? ultimo.p_nombre + " quedó en " + ultimo.p_tienda : "No conozco " + ultimo.p_nombre + ". Lo dejé en " + ultimo.p_tienda, () => {
     const p = vista().productos.find(x => x.id === ultimo.p_id); if (p) editar(p);
   }, "Cambiar");
 }
@@ -304,12 +283,16 @@ let elegida = -1;
 const ultimaParte = () => campo.value.slice(campo.value.lastIndexOf(",") + 1).replace(/^\s*(hay que |toca )?comprar\s+/i, "");
 function buscar(q) {
   const vistos = new Set(), hallados = [];
-  const propios = vista().frecuentes.map(f => ({ nombre: f.nombre, norma: normalizar(f.nombre), tienda: f.tienda, propio: true }));
+  const propios = vista().frecuentes.map(f => ({ nombre: f.nombre, norma: normalizar(f.nombre), tienda: dondeVa(f.nombre).tienda, propio: true }));
   for (const p of [...propios, ...PRODUCTOS]) {
     if (vistos.has(p.norma)) continue;
     const i = p.norma.startsWith(q) ? 0 : p.norma.includes(" " + q) ? 1 : -1;
     if (i < 0) continue;
     vistos.add(p.norma); hallados.push({ ...p, puntos: i * 2 + (p.propio ? 0 : 1) });
+  }
+  if (q.length > 3 && hallados.length < 6 && TIENDAS.includes("Farmacia")) for (const m of MEDICAMENTOS) {
+    if (hallados.length >= 6) break;
+    if (m.startsWith(q) && !vistos.has(m)) hallados.push({ nombre: m[0].toUpperCase() + m.slice(1), norma: m, tienda: "Farmacia", puntos: 5 });
   }
   return hallados.sort((a, b) => a.puntos - b.puntos || a.norma.length - b.norma.length).slice(0, 6);
 }

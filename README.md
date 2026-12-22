@@ -21,8 +21,8 @@ Una lista de compras compartida para la casa. Se abre con un enlace desde el cel
 Necesitas una cuenta gratis de [Supabase](https://supabase.com), que guarda la lista, y una de GitHub, que muestra la página.
 
 1. Haz un fork de este repositorio.
-2. Crea un proyecto en Supabase. En **SQL Editor**, ejecuta en orden [`1-esquema.sql`](base-de-datos/1-esquema.sql), [`2-limites.sql`](base-de-datos/2-limites.sql) y [`3-eliminar-comprados.sql`](base-de-datos/3-eliminar-comprados.sql).
-3. Pon los nombres de tu casa en [`4-crear-lista.sql`](base-de-datos/4-crear-lista.sql), ejecútalo y copia el resultado, que empieza por `#lista=`. No subas tus nombres al repositorio.
+2. Crea un proyecto en Supabase. En **SQL Editor**, ejecuta en orden [`1-esquema.sql`](base-de-datos/1-esquema.sql), [`2-limites.sql`](base-de-datos/2-limites.sql), [`3-eliminar-comprados.sql`](base-de-datos/3-eliminar-comprados.sql) y [`4-tienda-elegida.sql`](base-de-datos/4-tienda-elegida.sql).
+3. Pon los nombres de tu casa en [`5-crear-lista.sql`](base-de-datos/5-crear-lista.sql), ejecútalo y copia el resultado, que empieza por `#lista=`. No subas tus nombres al repositorio.
 4. En [`docs/config.js`](docs/config.js), pon la URL y la llave **publishable** de tu proyecto. Pon la misma URL en la línea `Content-Security-Policy` de [`docs/index.html`](docs/index.html). Las tiendas se cambian en `config.js` y los productos en [`docs/catalogo.js`](docs/catalogo.js).
 5. En GitHub, ve a **Settings > Pages**, elige la rama `main` y la carpeta `/docs`.
 6. Une la dirección de tu página con el resultado del paso 3 y comparte ese enlace con tu casa: `https://TU-USUARIO.github.io/lista-compras/#lista=...`
@@ -42,6 +42,10 @@ No hay cuentas ni contraseñas, así que no la uses para guardar datos delicados
 
 En el plan gratis, Supabase [pausa los proyectos con poca actividad durante 7 días](https://supabase.com/docs/guides/platform/free-project-pausing). Se reactivan desde su panel.
 
+## Cómo sabe en qué tienda va cada cosa
+
+Busca en el [catálogo](docs/catalogo.js), en un [diccionario](docs/diccionario.js) de productos y marcas, y en un [listado de medicamentos](docs/medicamentos.js) tomado de los datos abiertos del INVIMA. Tolera errores de escritura. Si no conoce algo, lo avisa, y si alguien cambia la tienda a mano, esa elección gana desde entonces.
+
 ## Pruebas
 
 ```
@@ -49,8 +53,8 @@ npm install
 npm test
 ```
 
-Simulan dos teléfonos con una copia local de la base de datos. Usan el Chrome instalado; para usar otro, pon su ruta en la variable `CHROME`.
+Revisan que casi 300 productos queden en su tienda y simulan dos teléfonos con una copia local de la base de datos. Usan el Chrome instalado; para usar otro, pon su ruta en la variable `CHROME`.
 
 ## Licencia
 
-Código con licencia [MIT](LICENSE). La fuente Baloo 2 tiene su [propia licencia](docs/baloo-LICENCIA.txt).
+Código con licencia [MIT](LICENSE). La fuente Baloo 2 tiene su [propia licencia](docs/baloo-LICENCIA.txt). `docs/medicamentos.js` se adaptó de [Código Único de Medicamentos Vigentes](https://www.datos.gov.co/d/i7cb-raxc), del INVIMA, y tiene licencia [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/deed.es).
